@@ -1,0 +1,15 @@
+# Mash version 2.3
+
+# sketch all contigs
+cd contigs_all/
+mash sketch -s 10000 -o ../Snod_prophage_tailocin.msh *.fna
+mash info ../Snod_prophage_tailocin.msh
+# compute pariwise Mash distances (mutation distance)
+mash dist -t ../Snod_prophage_tailocin.msh *.fna > ../Snod_prophage_tailocin_mash_results.txt
+
+# sketch tailocin contigs
+cd contigs_tailocin/
+mash sketch -s 10000 -o ../Snod_tailocin.msh *.fna
+mash info ../Snod_tailocin.msh
+# compute pariwise Mash distances (mutation distance)
+mash dist -t ../Snod_tailocin.msh *.fna > ../Snod_tailocin_mash_results.txt

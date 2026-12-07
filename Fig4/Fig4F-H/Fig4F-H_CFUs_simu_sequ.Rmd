@@ -1,0 +1,249 @@
+---
+title: "Song et al., Tailocin as an alternative weapon to type VI secretion system in bee gut symbionts"
+author: "Yulin Song"
+email: "yulinsong450@gmail.com"
+date: "2026-12"
+---
+
+```{r simu}
+
+simu_data <- read.csv("simu_B332-B2.csv")
+simu_data$antibiotic <- factor(simu_data$antibiotic, levels = c("Tet", "Rif", "Tet-Rif", "Amp", "Spec", "Spec+Amp"))
+simu_data$group <- factor(simu_data$group, levels = c("R+WT", "R+Dtf", "R+Dts", "R+DD"))
+simu_data$CFU_log <- log10(simu_data$CFU +1)
+
+library("ggplot2") # version 4.0.2
+plot_simu <- ggplot(simu_data, aes(x=group, y=CFU_log, fill=antibiotic)) +
+  geom_boxplot(width = 0.6, alpha = 0.8, outlier.shape = NA, show.legend = T) +
+  geom_jitter(position=position_jitterdodge(jitter.width = 0.3, dodge.width=0.8), alpha = 0.8, size = 3, shape = 21) +
+  scale_y_continuous(breaks = seq(0, 10, 1), limits = c(-0.1, 10)) +
+  labs(x = NULL, y = expression(Log[10] * "(CFU)")) +
+  theme_bw() +
+  theme(legend.position = "none",
+        panel.grid = element_blank(),
+        axis.text = element_text(size = 14),
+        axis.title = element_text(size = 15))
+plot_simu
+
+
+simu_both <- droplevels(subset(simu_data, simu_data$antibiotic=="Tet"))
+kruskal.test(CFU ~ group, data = simu_both)
+# 	Kruskal-Wallis rank sum test
+# 
+# data:  CFU by group
+# Kruskal-Wallis chi-squared = 11.111, df = 3, p-value = 0.01114
+library("FSA") # version 0.10.0
+dunn_simu_both <- dunnTest(simu_both$CFU ~ simu_both$group, method = "bh")
+# Dunn (1964) Kruskal-Wallis multiple comparison
+#   p-values adjusted with the Benjamini-Hochberg method.
+# 
+#      Comparison          Z     P.unadj      P.adj
+# 1  R+DD - R+Dtf  1.1638479 0.244485668 0.36672850
+# 2  R+DD - R+Dts -2.0218293 0.043193994 0.08638799
+# 3 R+Dtf - R+Dts -3.1856771 0.001444157 0.00866494
+# 4   R+DD - R+WT -0.9772175 0.328461497 0.32846150
+# 5  R+Dtf - R+WT -2.1410653 0.032268769 0.09680631
+# 6  R+Dts - R+WT  1.0446118 0.296202430 0.35544292
+#ab a b ab
+
+simu_B332 <- droplevels(subset(simu_data, simu_data$antibiotic=="Rif"))
+kruskal.test(CFU ~ group, data = simu_B332)
+# 	Kruskal-Wallis rank sum test
+# 
+# data:  CFU by group
+# Kruskal-Wallis chi-squared = 33.995, df = 3, p-value = 1.986e-07
+dunn_simu_B332 <- dunnTest(simu_B332$CFU ~ simu_B332$group, method = "bh")
+# Dunn (1964) Kruskal-Wallis multiple comparison
+#   p-values adjusted with the Benjamini-Hochberg method.
+# 
+#      Comparison           Z      P.unadj        P.adj
+# 1  R+DD - R+Dtf 4.700013705 2.601440e-06 5.202881e-06
+# 2  R+DD - R+Dts 4.702645291 2.568123e-06 7.704370e-06
+# 3 R+Dtf - R+Dts 0.002631587 9.979003e-01 9.979003e-01
+# 4   R+DD - R+WT 4.871066835 1.109973e-06 6.659837e-06
+# 5  R+Dtf - R+WT 0.171053130 8.641820e-01 1.000000e+00
+# 6  R+Dts - R+WT 0.168421544 8.662517e-01 1.000000e+00
+#a a a b
+
+simu_B2 <- droplevels(subset(simu_data, simu_data$antibiotic %in% c("Tet-Rif", "Amp", "Spec", "Spec+Amp")))
+kruskal.test(CFU ~ group, data = simu_B2)
+# 	Kruskal-Wallis rank sum test
+# 
+# data:  CFU by group
+# Kruskal-Wallis chi-squared = 26.595, df = 3, p-value = 7.158e-06
+dunn_simu_B2 <- dunnTest(simu_B2$CFU ~ simu_B2$group, method = "bh")
+# Dunn (1964) Kruskal-Wallis multiple comparison
+#   p-values adjusted with the Benjamini-Hochberg method.
+# 
+#      Comparison         Z      P.unadj        P.adj
+# 1  R+DD - R+Dtf -1.969379 4.890956e-02 7.336435e-02
+# 2  R+DD - R+Dts -4.723919 2.313429e-06 1.388057e-05
+# 3 R+Dtf - R+Dts -2.754540 5.877478e-03 1.175496e-02
+# 4   R+DD - R+WT -3.879159 1.048183e-04 3.144550e-04
+# 5  R+Dtf - R+WT -1.909780 5.616160e-02 6.739392e-02
+# 6  R+Dts - R+WT  0.844760 3.982448e-01 3.982448e-01
+#a ab a b
+
+```
+
+```{r sequ_B332_B2}
+
+sequ_B332_B2 <- read.csv("sequ_B332_B2.csv")
+sequ_B332_B2$antibiotic <- factor(sequ_B332_B2$antibiotic, levels = c("Tet", "Rif", "Tet-Rif", "Amp", "Spec", "Spec+Amp"))
+sequ_B332_B2$group <- factor(sequ_B332_B2$group, levels = c("R->WT", "R->Dtf", "R->Dts", "R->DD"))
+sequ_B332_B2$CFU_log <- log10(sequ_B332_B2$CFU +1)
+
+library("ggplot2")
+plot_sequ_B332_B2 <- ggplot(sequ_B332_B2, aes(x=group, y=CFU_log, fill=antibiotic)) +
+  geom_boxplot(width = 0.6, alpha = 0.8, outlier.shape = NA, show.legend = T) +
+  geom_jitter(position=position_jitterdodge(jitter.width = 0.3, dodge.width=0.8), alpha = 0.8, size = 3, shape = 21) +
+  scale_y_continuous(breaks = seq(0, 10, 1), limits = c(-0.1, 10)) +
+  labs(x = NULL, y = expression(Log[10] * "(CFU)")) +
+  theme_bw() +
+  theme(legend.position = "none",
+        panel.grid = element_blank(),
+        axis.text = element_text(size = 14),
+        axis.title = element_text(size = 15))
+plot_sequ_B332_B2
+
+
+sequ_B332_B2_both <- droplevels(subset(sequ_B332_B2, sequ_B332_B2$antibiotic=="Tet"))
+kruskal.test(CFU ~ group, data = sequ_B332_B2_both)
+# 	Kruskal-Wallis rank sum test
+# 
+# data:  CFU by group
+# Kruskal-Wallis chi-squared = 1.2045, df = 3, p-value = 0.7519
+library("FSA")
+dunn_sequ_B332_B2_both <- dunnTest(sequ_B332_B2_both$CFU ~ sequ_B332_B2_both$group, method = "bh")
+# Dunn (1964) Kruskal-Wallis multiple comparison
+#   p-values adjusted with the Benjamini-Hochberg method.
+# 
+#        Comparison           Z   P.unadj     P.adj
+# 1  R->DD - R->Dtf  0.73362616 0.4631766 1.0000000
+# 2  R->DD - R->Dts  1.06637803 0.2862528 1.0000000
+# 3 R->Dtf - R->Dts  0.33275187 0.7393216 0.8871859
+# 4   R->DD - R->WT  0.68994148 0.4902310 0.9804620
+# 5  R->Dtf - R->WT -0.03583819 0.9714114 0.9714114
+# 6  R->Dts - R->WT -0.36503111 0.7150882 1.0000000
+#a a a a
+
+sequ_B332_B2__B332 <- droplevels(subset(sequ_B332_B2, sequ_B332_B2$antibiotic=="Rif"))
+kruskal.test(CFU ~ group, data = sequ_B332_B2__B332)
+# 	Kruskal-Wallis rank sum test
+# 
+# data:  CFU by group
+# Kruskal-Wallis chi-squared = 8.9895, df = 3, p-value = 0.02943
+dunn_sequ_B332_B2__B332 <- dunnTest(sequ_B332_B2__B332$CFU ~ sequ_B332_B2__B332$group, method = "bh")
+# Dunn (1964) Kruskal-Wallis multiple comparison
+#   p-values adjusted with the Benjamini-Hochberg method.
+# 
+#        Comparison          Z     P.unadj      P.adj
+# 1  R->DD - R->Dtf  2.2517771 0.024336364 0.07300909
+# 2  R->DD - R->Dts  2.0439612 0.040957382 0.08191476
+# 3 R->Dtf - R->Dts -0.2078159 0.835372738 0.83537274
+# 4   R->DD - R->WT  2.7889162 0.005288475 0.03173085
+# 5  R->Dtf - R->WT  0.5612230 0.574645533 0.68957464
+# 6  R->Dts - R->WT  0.7668162 0.443190822 0.66478623
+#a ab ab b
+
+sequ_B332_B2__B2 <- droplevels(subset(sequ_B332_B2, sequ_B332_B2$antibiotic %in% c("Tet-Rif", "Amp", "Spec", "Spec+Amp")))
+kruskal.test(CFU ~ group, data = sequ_B332_B2__B2)
+# 	Kruskal-Wallis rank sum test
+# 
+# data:  CFU by group
+# Kruskal-Wallis chi-squared = 15.284, df = 3, p-value = 0.00159
+dunn_sequ_B332_B2__B2 <- dunnTest(sequ_B332_B2__B2$CFU ~ sequ_B332_B2__B2$group, method = "bh")
+# Dunn (1964) Kruskal-Wallis multiple comparison
+#   p-values adjusted with the Benjamini-Hochberg method.
+# 
+#        Comparison         Z      P.unadj        P.adj
+# 1  R->DD - R->Dtf -3.827843 0.0001292711 0.0007756266
+# 2  R->DD - R->Dts -2.241602 0.0249871026 0.0499742052
+# 3 R->Dtf - R->Dts  1.586241 0.1126846329 0.1690269494
+# 4   R->DD - R->WT -2.534401 0.0112639643 0.0337918928
+# 5  R->Dtf - R->WT  1.163646 0.2445673115 0.2934807739
+# 6  R->Dts - R->WT -0.368808 0.7122708398 0.7122708398
+#a a a b
+
+```
+
+```{r sequ_B2_B332}
+
+sequ_B2_B332 <- read.csv("sequ_B2_B332.csv")
+sequ_B2_B332$antibiotic <- factor(sequ_B2_B332$antibiotic, levels = c("Tet", "Rif", "Tet-Rif", "Amp", "Spec", "Spec+Amp"))
+sequ_B2_B332$group <- factor(sequ_B2_B332$group, levels = c("WT->R", "Dtf->R", "Dts->R", "DD->R"))
+sequ_B2_B332$CFU_log <- log10(sequ_B2_B332$CFU +1)
+
+library("ggplot2")
+plot_sequ_B2_B332 <- ggplot(sequ_B2_B332, aes(x=group, y=CFU_log, fill=antibiotic)) +
+  geom_boxplot(width = 0.6, alpha = 0.8, outlier.shape = NA, show.legend = T) +
+  geom_jitter(position=position_jitterdodge(jitter.width = 0.3, dodge.width=0.8), alpha = 0.8, size = 3, shape = 21) +
+  scale_y_continuous(breaks = seq(0, 10, 1), limits = c(-0.1, 10)) +
+  labs(x = NULL, y = expression(Log[10] * "(CFU)")) +
+  theme_bw() +
+  theme(legend.position = "none",
+        panel.grid = element_blank(),
+        axis.text = element_text(size = 14),
+        axis.title = element_text(size = 15))
+plot_sequ_B2_B332
+
+
+sequ_B2_B332_both <- droplevels(subset(sequ_B2_B332, sequ_B2_B332$antibiotic=="Tet"))
+kruskal.test(CFU ~ group, data = sequ_B2_B332_both)
+# 	Kruskal-Wallis rank sum test
+# 
+# data:  CFU by group
+# Kruskal-Wallis chi-squared = 27.134, df = 3, p-value = 5.519e-06
+library("FSA")
+dunn_sequ_B2_B332_both <- dunnTest(sequ_B2_B332_both$CFU ~ sequ_B2_B332_both$group, method = "bh")
+# Dunn (1964) Kruskal-Wallis multiple comparison
+#   p-values adjusted with the Benjamini-Hochberg method.
+# 
+#        Comparison          Z      P.unadj        P.adj
+# 1  DD->R - Dtf->R -0.9823216 3.259414e-01 3.259414e-01
+# 2  DD->R - Dts->R -3.4109110 6.474623e-04 1.294925e-03
+# 3 Dtf->R - Dts->R -2.4285893 1.515769e-02 2.273654e-02
+# 4   DD->R - WT->R -4.6057666 4.109492e-06 2.465695e-05
+# 5  Dtf->R - WT->R -3.6234449 2.907051e-04 8.721154e-04
+# 6  Dts->R - WT->R -1.1948556 2.321435e-01 2.785721e-01
+#a b a b
+
+sequ_B2_B332__B332 <- droplevels(subset(sequ_B2_B332, sequ_B2_B332$antibiotic=="Rif"))
+kruskal.test(CFU ~ group, data = sequ_B2_B332__B332)
+# 	Kruskal-Wallis rank sum test
+# 
+# data:  CFU by group
+# Kruskal-Wallis chi-squared = 2.9764, df = 3, p-value = 0.3953
+dunn_sequ_B2_B332__B332 <- dunnTest(sequ_B2_B332__B332$CFU ~ sequ_B2_B332__B332$group, method = "bh")
+# Dunn (1964) Kruskal-Wallis multiple comparison
+#   p-values adjusted with the Benjamini-Hochberg method.
+# 
+#        Comparison          Z   P.unadj     P.adj
+# 1  DD->R - Dtf->R  0.2570752 0.7971207 0.7971207
+# 2  DD->R - Dts->R -0.5763005 0.5644121 0.6772945
+# 3 Dtf->R - Dts->R -0.8333758 0.4046328 0.8092657
+# 4   DD->R - WT->R -1.3305762 0.1833285 0.5499855
+# 5  Dtf->R - WT->R -1.5876514 0.1123652 0.6741911
+# 6  Dts->R - WT->R -0.7542757 0.4506837 0.6760256
+#a a a a
+
+sequ_B2_B332__B2 <- droplevels(subset(sequ_B2_B332, sequ_B2_B332$antibiotic %in% c("Tet-Rif", "Amp", "Spec", "Spec+Amp")))
+kruskal.test(CFU ~ group, data = sequ_B2_B332__B2)
+# 	Kruskal-Wallis rank sum test
+# 
+# data:  CFU by group
+# Kruskal-Wallis chi-squared = 26.814, df = 3, p-value = 6.442e-06
+dunn_sequ_B2_B332__B2 <- dunnTest(sequ_B2_B332__B2$CFU ~ sequ_B2_B332__B2$group, method = "bh")
+# Dunn (1964) Kruskal-Wallis multiple comparison
+#   p-values adjusted with the Benjamini-Hochberg method.
+# 
+#        Comparison          Z      P.unadj        P.adj
+# 1  DD->R - Dtf->R -0.3006017 7.637182e-01 0.7637182405
+# 2  DD->R - Dts->R -3.3973174 6.804999e-04 0.0013609997
+# 3 Dtf->R - Dts->R -3.0967157 1.956774e-03 0.0029351615
+# 4   DD->R - WT->R -4.1384561 3.496508e-05 0.0002097905
+# 5  Dtf->R - WT->R -3.8378544 1.241140e-04 0.0003723421
+# 6  Dts->R - WT->R -0.7411387 4.586094e-01 0.5503312480
+#a b a b
+
+```

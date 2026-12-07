@@ -1,0 +1,76 @@
+---
+title: "Song et al., Tailocin as an alternative weapon to type VI secretion system in bee gut symbionts"
+author: "Yulin Song"
+email: "yulinsong450@gmail.com"
+date: "2026-12"
+---
+
+```{r simu}
+
+simu <- read.csv("simu.csv", row.names = 1)
+simu_matrix <- as.matrix(simu)
+simu_chi <- chisq.test(simu_matrix)
+print(simu_chi)
+# 	Pearson's Chi-squared test
+# 
+# data:  simu_matrix
+# X-squared = 42.693, df = 6, p-value = 1.342e-07
+simu_chi$expected
+#       B2_win B332_win total
+# R+WT    18.5      5.5    24
+# R+Dtf   18.5      5.5    24
+# R+Dts   18.5      5.5    24
+# R+DD    18.5      5.5    24
+simu_chi$residuals
+#           B2_win  B332_win total
+# R+WT   1.2787240 -2.345208     0
+# R+Dtf  0.5812382 -1.066004     0
+# R+Dts  0.8137335 -1.492405     0
+# R+DD  -2.6736957  4.903616     0
+
+library(rcompanion) #version 2.5.2
+simu_pairwise <- pairwiseNominalIndependence(simu_matrix, fisher = TRUE, chisq = FALSE, gtest = FALSE, method = "none")
+#      Comparison p.Fisher p.adj.Fisher
+# 1  R+WT : R+Dtf 2.77e-01     2.77e-01
+# 2  R+WT : R+Dts 5.68e-01     5.68e-01
+# 3   R+WT : R+DD 2.05e-07     2.05e-07
+# 4 R+Dtf : R+Dts 1.00e+00     1.00e+00
+# 5  R+Dtf : R+DD 1.72e-04     1.72e-04
+# 6  R+Dts : R+DD 3.69e-05     3.69e-05
+
+```
+
+```{r sequ_B332_B2}
+
+sequ_B332_B2 <- read.csv("sequ_B332_B2.csv", row.names = 1)
+sequ_B332_B2_matrix <- as.matrix(sequ_B332_B2)
+sequ_B332_B2_chi <- chisq.test(sequ_B332_B2_matrix)
+print(sequ_B332_B2_chi)
+# 	Pearson's Chi-squared test
+# 
+# data:  sequ_B332_B2_matrix
+# X-squared = 13.317, df = 6, p-value = 0.03827
+sequ_B332_B2_chi$expected
+#          B2_win B332_win total
+# R->WT  10.89474 12.10526    23
+# R->Dtf 11.36842 12.63158    24
+# R->Dts 11.36842 12.63158    24
+# R->DD  11.36842 12.63158    24
+sequ_B332_B2_chi$residuals
+#            B2_win   B332_win total
+# R->WT   0.3348554 -0.3176717     0
+# R->Dtf  1.3736592 -1.3031675     0
+# R->Dts  0.4839027 -0.4590704     0
+# R->DD  -2.1853669  2.0732211     0
+
+library(rcompanion)
+sequ_B332_B2_pairwise <- pairwiseNominalIndependence(sequ_B332_B2_matrix, fisher = TRUE, chisq = FALSE, gtest = FALSE, method = "none")
+#        Comparison p.Fisher p.adj.Fisher
+# 1  R->WT : R->Dtf   0.6080       0.6080
+# 2  R->WT : R->Dts   1.0000       1.0000
+# 3   R->WT : R->DD   0.0395       0.0395
+# 4 R->Dtf : R->Dts   0.6890       0.6890
+# 5  R->Dtf : R->DD   0.0022       0.0022
+# 6  R->Dts : R->DD   0.0242       0.0242
+
+```
